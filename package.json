@@ -1,0 +1,36 @@
+{
+  "name": "geowake",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "tsc src/domain/alarm.ts src/services/places.ts --outDir .test-build --module commonjs --target es2020 --strict --skipLibCheck && node --test tests/alarm.test.cjs tests/places.test.cjs",
+    "android": "react-native run-android",
+    "start": "react-native start",
+    "lint": "eslint src index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react-native": "^0.468.0",
+    "react": "18.3.1",
+    "react-native": "0.76.6",
+    "react-native-maps": "1.18.0",
+    "react-native-safe-area-context": "^4.12.0",
+    "react-native-svg": "15.8.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "15.0.1",
+    "@react-native-community/cli-platform-android": "15.0.1",
+    "@react-native/babel-preset": "0.76.6",
+    "@react-native/eslint-config": "0.76.6",
+    "@react-native/metro-config": "0.76.6",
+    "@react-native/typescript-config": "0.76.6",
+    "@types/react": "^18.2.6",
+    "typescript": "^5.0.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

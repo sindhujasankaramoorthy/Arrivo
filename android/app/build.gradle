@@ -1,0 +1,47 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "kotlin-kapt"
+apply plugin: "com.facebook.react"
+react {
+ autolinkLibrariesWithApp()
+ extraPackagerArgs = ["--max-workers", "2"]
+}
+def props = new Properties()
+def lp = rootProject.file("local.properties")
+if (lp.exists()) { lp.withInputStream { props.load(it) } }
+def mapsKey = System.getenv("GOOGLE_MAPS_API_KEY") ?: props.getProperty("GOOGLE_MAPS_API_KEY", "")
+def placesKey = System.getenv("GOOGLE_PLACES_API_KEY") ?: props.getProperty("GOOGLE_PLACES_API_KEY", "")
+android {
+ namespace "com.geowake"
+ compileOptions {
+  sourceCompatibility JavaVersion.VERSION_17
+  targetCompatibility JavaVersion.VERSION_17
+ }
+ kotlinOptions { jvmTarget = "17" }
+ compileSdk rootProject.ext.compileSdkVersion
+ defaultConfig {
+  applicationId "com.geowake"
+  manifestPlaceholders = [GOOGLE_MAPS_API_KEY: mapsKey]
+  minSdkVersion rootProject.ext.minSdkVersion
+  targetSdkVersion rootProject.ext.targetSdkVersion
+  versionCode 1
+  versionName "1.0.0"
+  buildConfigField "String", "GOOGLE_PLACES_API_KEY", "\"${placesKey}\""
+ }
+ buildFeatures { buildConfig true }
+}
+dependencies {
+ implementation("com.facebook.react:hermes-android")
+ implementation("com.facebook.react:react-android")
+ implementation("com.google.android.gms:play-services-location:21.3.0")
+ implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0")
+ implementation("androidx.room:room-runtime:2.6.1")
+ implementation("androidx.room:room-ktx:2.6.1")
+ kapt("androidx.room:room-compiler:2.6.1")
+ implementation("androidx.core:core-ktx:1.15.0")
+ testImplementation("junit:junit:4.13.2")
+}
+
+kapt {
+ arguments { arg("room.schemaLocation", "$projectDir/schemas") }
+}

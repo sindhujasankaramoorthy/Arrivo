@@ -1,0 +1,5 @@
+<resources>
+    <string name="arrived">You\'ve arrived</string>
+    <string name="snooze_minutes">Snooze for %1$d min</string>
+    <string name="dismiss">Dismiss</string>
+</resources>
