@@ -1,6 +1,10 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {AppState, StatusBar, Alert, View, StyleSheet} from 'react-native';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {AppState, StatusBar, Alert, StyleSheet} from 'react-native';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  initialWindowMetrics,
+} from 'react-native-safe-area-context';
 import HomeScreen from './screens/HomeScreen';
 import CreateAlarmScreen from './screens/CreateAlarmScreen';
 import {Arrivo} from './native/Arrivo';
@@ -96,8 +100,8 @@ function Main() {
     setScreen('create');
   };
   return (
-    <View style={s.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F7F7FB" />
+    <SafeAreaView style={s.container}>
+      <StatusBar barStyle="dark-content" backgroundColor="#F8F4EC" />
       {screen === 'home' ? (
         <HomeScreen
           onAdd={openAdd}
@@ -130,14 +134,14 @@ function Main() {
           onSaved={() => setScreen('home')}
         />
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 export default function App() {
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <Main />
     </SafeAreaProvider>
   );
 }
-const s = StyleSheet.create({container: {flex: 1}});
+const s = StyleSheet.create({container: {flex: 1, backgroundColor: '#F8F4EC'}});

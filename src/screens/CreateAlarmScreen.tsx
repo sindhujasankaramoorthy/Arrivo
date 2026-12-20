@@ -370,7 +370,7 @@ export default function CreateAlarmScreen({
   );
 }
 const s = StyleSheet.create({
-  root: {flex: 1, backgroundColor: '#F8F8FC'},
+  root: {flex: 1, backgroundColor: '#F8F4EC'},
   nav: {
     height: 58,
     paddingHorizontal: 20,

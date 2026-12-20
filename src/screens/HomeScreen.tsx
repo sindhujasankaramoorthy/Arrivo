@@ -8,7 +8,7 @@ import {
   Alert,
   RefreshControl,
 } from 'react-native';
-import {Plus, MapPin, Navigation, LocateFixed} from 'lucide-react-native';
+import {Plus, MapPin, Navigation, ChevronRight} from 'lucide-react-native';
 import AlarmCard from '../components/AlarmCard';
 import {useAlarmListViewModel} from '../viewmodels/useAlarmListViewModel';
 import type {LocationAlarm, PermissionStatus} from '../types';
@@ -73,13 +73,15 @@ export default function HomeScreen({
       ],
       {cancelable: true},
     );
-  const permissionMessage = !permissions?.fine
-    ? 'Allow precise location to create and monitor destination alarms.'
-    : !permissions.background
-      ? 'Allow location all the time in Android settings so alarms work when Arrivo is closed.'
-      : !permissions.notifications
-        ? 'Enable notifications to see alarm and monitoring status.'
-        : '';
+  const permissionMessage = !permissions
+    ? ''
+    : !permissions.fine
+      ? 'Allow precise location to create and monitor destination alarms.'
+      : !permissions.background
+        ? 'Allow location all the time in Android settings so alarms work when Arrivo is closed.'
+        : !permissions.notifications
+          ? 'Enable notifications to see alarm and monitoring status.'
+          : '';
   const permissionAction = !permissions?.fine
     ? onRequestPermissions
     : !permissions.background
@@ -90,91 +92,115 @@ export default function HomeScreen({
     : !permissions.background
       ? 'Open location settings'
       : 'Notification settings';
+
+  const activeCount = alarms.filter((a) => a.enabled).length;
   return (
     <View style={s.root}>
-      <View style={s.header}>
-        <View>
-          <Text style={s.kicker}>ARRIVO</Text>
-          <Text style={s.heading}>Your destinations</Text>
-          <Text style={s.sub}>Wake up when you arrive.</Text>
-        </View>
-        <View style={s.logo}>
-          <Navigation color="#fff" size={21} />
-        </View>
-      </View>
-      {permissionMessage !== '' && (
-        <View style={s.permissionCard}>
-          <Text style={s.permissionTitle}>Finish location setup</Text>
-          <Text style={s.permissionText}>{permissionMessage}</Text>
-          <Pressable style={s.permissionButton} onPress={permissionAction}>
-            <Text style={s.permissionButtonText}>{permissionActionLabel}</Text>
-          </Pressable>
-        </View>
-      )}
-      {!exactAlarmsAllowed && (
-        <View style={s.permissionCard}>
-          <Text style={s.permissionTitle}>Snooze may be delayed</Text>
-          <Text style={s.permissionText}>
-            Allow exact alarms for on-time snooze. Without access, Android may
-            deliver snooze later.
-          </Text>
-          <Pressable
-            style={s.permissionButton}
-            onPress={onOpenExactAlarmSettings}
-          >
-            <Text style={s.permissionButtonText}>Exact alarm settings</Text>
-          </Pressable>
-        </View>
-      )}
-      <View style={s.summary}>
-        <View style={s.summaryIcon}>
-          <LocateFixed color="#fff" size={22} />
-        </View>
-        <View style={s.summaryContent}>
-          <Text style={s.summaryTitle}>Location-aware alarms</Text>
-          <Text style={s.summarySub}>Your destination, your wake-up call.</Text>
-        </View>
-        <Text style={s.count}>
-          {alarms.filter((a) => a.enabled).length} active
-        </Text>
-      </View>
-      {permissions?.fine && permissions.background && (
-        <Pressable style={s.reliability} onPress={onOpenReliabilitySettings}>
-          <Text style={s.reliabilityText}>
-            Background updates delayed? Review battery settings
-          </Text>
-        </Pressable>
-      )}
-      {error !== '' && (
-        <Text style={s.distanceError}>Alarms could not be loaded: {error}</Text>
-      )}
-      {distanceError !== '' && (
-        <Text style={s.distanceError}>
-          Distance unavailable: {distanceError}
-        </Text>
-      )}
-      <View style={s.section}>
-        <Text style={s.sectionTitle}>SAVED ALARMS</Text>
-        <Text style={s.sectionCount}>{alarms.length}</Text>
-      </View>
       <ScrollView
+        style={s.scroll}
+        contentContainerStyle={s.page}
+        showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={refresh}
+            colors={['#5846CA']}
+          />
         }
       >
+        <View style={s.header}>
+          <Text style={s.kicker}>ARRIVO</Text>
+          <View style={s.logo}>
+            <Navigation size={18} color="#252448" strokeWidth={1.7} />
+          </View>
+        </View>
+        <Text accessibilityRole="header" style={s.heading}>
+          Where to next?
+        </Text>
+        <Text style={s.sub}>
+          Rest easy. We&#8217;ll wake you the moment you arrive.
+        </Text>
+        <View style={s.summary}>
+          <View pointerEvents="none" style={s.orbit}>
+            <View style={[s.ring, s.outer]} />
+            <View style={[s.ring, s.middle]} />
+            <View style={[s.ring, s.inner]} />
+            <View style={s.sun} />
+          </View>
+          <Text style={s.summaryTitle}>LOCATION-AWARE ALARMS</Text>
+          <View
+            style={s.countRow}
+            accessible
+            accessibilityLabel={activeCount + ' active alarms'}
+          >
+            <Text style={s.count}>{activeCount}</Text>
+            <Text style={s.active}>active</Text>
+          </View>
+          <Text style={s.summarySub}>Your destination, your wake-up call.</Text>
+        </View>
+        {permissionMessage !== '' && (
+          <View style={s.permissionCard}>
+            <Text style={s.permissionTitle}>Finish location setup</Text>
+            <Text style={s.permissionText}>{permissionMessage}</Text>
+            <Pressable style={s.permissionButton} onPress={permissionAction}>
+              <Text style={s.permissionButtonText}>
+                {permissionActionLabel}
+              </Text>
+            </Pressable>
+          </View>
+        )}
+        {!exactAlarmsAllowed && (
+          <View style={s.permissionCard}>
+            <Text style={s.permissionTitle}>Snooze may be delayed</Text>
+            <Text style={s.permissionText}>
+              Allow exact alarms for on-time snooze. Without access, Android may
+              deliver snooze later.
+            </Text>
+            <Pressable
+              style={s.permissionButton}
+              onPress={onOpenExactAlarmSettings}
+            >
+              <Text style={s.permissionButtonText}>Exact alarm settings</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {permissions?.fine && permissions.background && (
+          <Pressable
+            accessibilityRole="button"
+            style={s.reliability}
+            onPress={onOpenReliabilitySettings}
+          >
+            <Text style={s.reliabilityText}>
+              Background updates delayed?{' '}
+              <Text style={s.link}>Review battery settings</Text>
+            </Text>
+            <ChevronRight size={16} color="#5946CF" />
+          </Pressable>
+        )}
+        {error !== '' && (
+          <Text style={s.distanceError}>
+            Alarms could not be loaded: {error}
+          </Text>
+        )}
+        {distanceError !== '' && (
+          <Text style={s.distanceError}>
+            Distance unavailable: {distanceError}
+          </Text>
+        )}
+        <View style={s.section}>
+          <Text accessibilityRole="header" style={s.sectionTitle}>
+            SAVED ALARMS
+          </Text>
+          <Text style={s.sectionCount}>{alarms.length}</Text>
+        </View>
         {alarms.length === 0 ? (
           <View style={s.empty}>
-            <View style={s.emptyIcon}>
-              <MapPin color="#6D5DFB" size={28} />
-            </View>
+            <MapPin color="#5846CA" size={26} />
             <Text style={s.emptyTitle}>No destinations yet</Text>
             <Text style={s.emptyText}>
-              Add a place and Arrivo will alert you when you reach it.
+              Tap New alarm to choose your first stop.
             </Text>
-            <Pressable style={s.primary} onPress={onAdd}>
-              <Plus color="#fff" />
-              <Text style={s.primaryText}>Create your first alarm</Text>
-            </Pressable>
           </View>
         ) : (
           alarms.map((a) => (
@@ -189,146 +215,237 @@ export default function HomeScreen({
           ))
         )}
       </ScrollView>
-      <Pressable style={s.fab} onPress={onAdd}>
-        <Plus color="#fff" size={25} />
-        <Text style={s.fabText}>New alarm</Text>
-      </Pressable>
+      <View style={s.footer}>
+        <Pressable
+          accessibilityRole="button"
+          style={({pressed}) => [s.newAlarm, pressed && s.pressed]}
+          onPress={onAdd}
+        >
+          <View style={s.plus}>
+            <Plus color="#1D1C38" size={17} strokeWidth={2.2} />
+          </View>
+          <Text style={s.buttonText}>New alarm</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 const s = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#F7F7FB',
-    paddingHorizontal: 20,
-    paddingTop: 22,
+  root: {flex: 1, backgroundColor: '#F8F4EC'},
+  scroll: {flex: 1},
+  page: {
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+    paddingHorizontal: 22,
+    paddingTop: 20,
+    paddingBottom: 12,
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 22,
+    justifyContent: 'space-between',
+    marginBottom: 19,
   },
-  kicker: {fontSize: 11, fontWeight: '800', letterSpacing: 2, color: '#6D5DFB'},
-  heading: {fontSize: 27, fontWeight: '800', color: '#191927', marginTop: 7},
-  sub: {color: '#858596', marginTop: 4},
+  kicker: {
+    fontSize: 11,
+    letterSpacing: 3.2,
+    fontWeight: '700',
+    color: '#6049E2',
+  },
   logo: {
-    width: 46,
-    height: 46,
-    borderRadius: 16,
-    backgroundColor: '#6D5DFB',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  permissionCard: {
-    backgroundColor: '#FFF7E8',
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 14,
+    backgroundColor: '#FFF',
+    borderColor: '#E8DFCF',
     borderWidth: 1,
-    borderColor: '#FFE7B7',
   },
-  permissionTitle: {color: '#554019', fontWeight: '800'},
+  heading: {
+    fontFamily: 'serif',
+    fontSize: 35,
+    letterSpacing: -1.2,
+    color: '#16162C',
+    fontWeight: '700',
+    includeFontPadding: false,
+  },
+  sub: {
+    fontSize: 15,
+    lineHeight: 21,
+    color: '#595B73',
+    marginTop: 6,
+    marginBottom: 22,
+  },
+  summary: {
+    backgroundColor: '#2B2A5B',
+    borderRadius: 26,
+    paddingHorizontal: 21,
+    paddingTop: 20,
+    paddingBottom: 13,
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  orbit: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: '14%',
+    width: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  ring: {
+    position: 'absolute',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+  },
+  outer: {width: 198, height: 198, borderRadius: 99},
+  middle: {width: 138, height: 138, borderRadius: 69},
+  inner: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderColor: 'rgba(237,189,99,0.48)',
+  },
+  sun: {width: 11, height: 11, borderRadius: 6, backgroundColor: '#EDBD63'},
+  summaryTitle: {
+    color: '#F3EFFF',
+    fontSize: 11,
+    letterSpacing: 1.35,
+    fontWeight: '700',
+  },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 9,
+    marginVertical: 4,
+    paddingRight: 54,
+  },
+  count: {
+    fontFamily: 'serif',
+    fontSize: 49,
+    color: '#FFF',
+    includeFontPadding: false,
+  },
+  active: {color: '#F4C66F', fontWeight: '600', fontSize: 14},
+  summarySub: {fontSize: 13, lineHeight: 18, color: '#E5E2FC'},
+  permissionCard: {
+    backgroundColor: '#FFFCF6',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#E7DECD',
+    padding: 16,
+    marginBottom: 12,
+  },
+  permissionTitle: {color: '#242348', fontWeight: '700'},
   permissionText: {
-    color: '#78633C',
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 13,
+    lineHeight: 19,
+    color: '#565571',
     marginTop: 5,
   },
   permissionButton: {
     alignSelf: 'flex-start',
-    backgroundColor: '#6D5DFB',
-    paddingHorizontal: 13,
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+    backgroundColor: '#302E60',
+    borderRadius: 24,
+    marginTop: 12,
+  },
+  permissionButtonText: {color: '#fff', fontSize: 13, fontWeight: '600'},
+  reliability: {
+    backgroundColor: '#FCF9F3',
+    borderWidth: 1,
+    borderColor: '#E8DFD0',
+    borderRadius: 16,
+    paddingHorizontal: 15,
     paddingVertical: 9,
-    borderRadius: 10,
-    marginTop: 10,
-  },
-  permissionButtonText: {color: '#fff', fontWeight: '700', fontSize: 12},
-  reliability: {marginTop: -15, marginBottom: 18},
-  reliabilityText: {
-    fontSize: 11,
-    color: '#77778A',
-    textDecorationLine: 'underline',
-  },
-  distanceError: {color: '#9A5522', fontSize: 12, marginBottom: 12},
-  summary: {
-    backgroundColor: '#24223A',
-    borderRadius: 20,
-    padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 27,
+    minHeight: 48,
+    gap: 10,
   },
-  summaryIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 14,
-    backgroundColor: '#514B86',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  summaryContent: {flex: 1},
-  summaryTitle: {color: '#fff', fontWeight: '700'},
-  summarySub: {color: '#C1BED7', fontSize: 11, marginTop: 4},
-  count: {color: '#D6D1FF', fontSize: 11, fontWeight: '700'},
+  reliabilityText: {flex: 1, fontSize: 13, lineHeight: 17, color: '#555570'},
+  link: {color: '#5842D1', fontWeight: '600'},
+  distanceError: {marginTop: 10, color: '#8C4519', fontSize: 13},
   section: {
+    marginTop: 26,
+    marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 14,
+    justifyContent: 'space-between',
+    paddingHorizontal: 2,
   },
   sectionTitle: {
     fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    color: '#77778A',
+    letterSpacing: 2,
+    color: '#555575',
+    fontWeight: '700',
+    flexShrink: 1,
   },
-  sectionCount: {fontSize: 11, color: '#9B9BA9'},
-  empty: {alignItems: 'center', paddingTop: 50, paddingHorizontal: 20},
-  emptyIcon: {
-    width: 64,
-    height: 64,
+  sectionCount: {
+    fontWeight: '700',
+    fontSize: 12,
+    color: '#43348F',
+    backgroundColor: '#EEE8FC',
+    borderRadius: 15,
+    minWidth: 25,
+    textAlign: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  empty: {
+    padding: 24,
+    alignItems: 'center',
+    backgroundColor: '#FFFCF8',
+    borderWidth: 1,
+    borderColor: '#ECE4D7',
     borderRadius: 22,
-    backgroundColor: '#F0EEFF',
+  },
+  emptyTitle: {
+    fontFamily: 'serif',
+    fontWeight: '700',
+    color: '#201F40',
+    fontSize: 21,
+    marginTop: 12,
+  },
+  emptyText: {
+    color: '#606078',
+    marginTop: 6,
+    textAlign: 'center',
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  footer: {
+    paddingHorizontal: 22,
+    paddingTop: 10,
+    paddingBottom: 18,
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center',
+  },
+  newAlarm: {
+    backgroundColor: '#1D1C38',
+    minHeight: 58,
+    paddingVertical: 13,
+    paddingHorizontal: 20,
+    borderRadius: 40,
+    flexDirection: 'row',
+    gap: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 6,
+  },
+  pressed: {backgroundColor: '#35335D'},
+  plus: {
+    backgroundColor: '#EDBD63',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#222232',
-    marginTop: 17,
-  },
-  emptyText: {
-    textAlign: 'center',
-    color: '#88889A',
-    lineHeight: 20,
-    marginTop: 8,
-    marginBottom: 18,
-  },
-  primary: {
-    backgroundColor: '#6D5DFB',
-    borderRadius: 14,
-    paddingHorizontal: 18,
-    paddingVertical: 13,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  primaryText: {color: '#fff', fontWeight: '700'},
-  fab: {
-    position: 'absolute',
-    bottom: 24,
-    right: 20,
-    backgroundColor: '#6D5DFB',
-    borderRadius: 18,
-    paddingHorizontal: 19,
-    paddingVertical: 15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    elevation: 5,
-  },
-  fabText: {color: '#fff', fontWeight: '700'},
+  buttonText: {fontWeight: '700', color: '#FFF', fontSize: 16, flexShrink: 1},
 });
