@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.graphics.Color
 import android.widget.FrameLayout
@@ -19,7 +19,7 @@ import org.osmdroid.views.overlay.Polygon
 import java.io.File
 
 class DestinationMapManager : SimpleViewManager<DestinationMap>() {
-    override fun getName() = "GeoWakeMap"
+    override fun getName() = "ArrivoMap"
     override fun createViewInstance(context: ThemedReactContext) = DestinationMap(context)
 
     @ReactProp(name = "centerPoint")
@@ -64,7 +64,7 @@ class DestinationMapManager : SimpleViewManager<DestinationMap>() {
 class DestinationMap(private val react: ThemedReactContext) : FrameLayout(react) {
     init {
         Configuration.getInstance().apply {
-            userAgentValue = "GeoWake/1.1 (Android; com.geowake)"
+            userAgentValue = "Arrivo/1.2 (Android; com.arrivo)"
             osmdroidBasePath = File(react.cacheDir, "osm")
             osmdroidTileCache = File(osmdroidBasePath, "tiles").apply { mkdirs() }
             expirationExtendedDuration = 7L * 24 * 60 * 60 * 1000

@@ -13,7 +13,7 @@ import {
 import {Keyboard, Linking, requireNativeComponent} from 'react-native';
 import type {NativeSyntheticEvent, ViewProps} from 'react-native';
 import {ArrowLeft, Search, MapPin, Check, Volume2} from 'lucide-react-native';
-import {GeoWake} from '../native/GeoWake';
+import {Arrivo} from '../native/Arrivo';
 import {alarmRepository} from '../repositories/AlarmRepository';
 import {searchPlaces} from '../services/places';
 import type {LocationAlarm, Place} from '../types';
@@ -27,7 +27,7 @@ const MapView = requireNativeComponent<
     userPoint: Point | null;
     onDestination: (event: NativeSyntheticEvent<Point>) => void;
   }
->('GeoWakeMap');
+>('ArrivoMap');
 export default function CreateAlarmScreen({
   onBack,
   onSaved,
@@ -73,7 +73,7 @@ export default function CreateAlarmScreen({
       setPoint({latitude: editing.latitude, longitude: editing.longitude});
     }
     if (showUserLocation) {
-      GeoWake.getCurrentLocation()
+      Arrivo.getCurrentLocation()
         .then((location) => {
           if (!mounted) {
             return;
@@ -163,7 +163,7 @@ export default function CreateAlarmScreen({
   };
   const chooseSound = async () => {
     try {
-      const pickedSound = await GeoWake.pickAlarmSound(sound);
+      const pickedSound = await Arrivo.pickAlarmSound(sound);
       if (pickedSound) {
         setSound(pickedSound);
       }

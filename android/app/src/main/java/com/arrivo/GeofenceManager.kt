@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -14,8 +14,8 @@ class GeofenceManager(private val c:Context) {
  private val client=LocationServices.getGeofencingClient(c)
  private companion object { val registrationLock = Mutex() }
  suspend fun refresh() = registrationLock.withLock {
-  val alarms=GeoWakeDatabase.get(c).alarms().enabled()
-  val pi=PendingIntent.getBroadcast(c,1001,Intent(c,GeofenceReceiver::class.java).setAction("com.geowake.GEOFENCE_EVENT").setData(android.net.Uri.parse("geowake://geofences")),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
+  val alarms=ArrivoDatabase.get(c).alarms().enabled()
+  val pi=PendingIntent.getBroadcast(c,1001,Intent(c,GeofenceReceiver::class.java).setAction("com.arrivo.GEOFENCE_EVENT").setData(android.net.Uri.parse("arrivo://geofences")),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
   if(alarms.isNotEmpty()){
    val fine=ContextCompat.checkSelfPermission(c,Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
    val background=Build.VERSION.SDK_INT<29||ContextCompat.checkSelfPermission(c,Manifest.permission.ACCESS_BACKGROUND_LOCATION)==PackageManager.PERMISSION_GRANTED

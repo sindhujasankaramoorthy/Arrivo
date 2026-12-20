@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -18,7 +18,7 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val dao = GeoWakeDatabase.get(context).alarms()
+                val dao = ArrivoDatabase.get(context).alarms()
                 dao.pendingSnoozes().forEach { alarm ->
                     try {
                         AlarmScheduler.restore(context, alarm)
@@ -51,6 +51,6 @@ class BootReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        private const val TAG = "GeoWakeBoot"
+        private const val TAG = "ArrivoBoot"
     }
 }

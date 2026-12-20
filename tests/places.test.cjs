@@ -1,12 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const bridge = require.resolve('../.test-build/native/GeoWake');
-const GeoWake = {searchAddresses: async () => []};
-require.cache[bridge] = {exports: {GeoWake}, loaded: true};
+const bridge = require.resolve('../.test-build/native/Arrivo');
+const Arrivo = {searchAddresses: async () => []};
+require.cache[bridge] = {exports: {Arrivo}, loaded: true};
 const {searchPlaces} = require('../.test-build/services/places');
 const park = {description: 'City Park', latitude: 0, longitude: 0};
 function mock(t, results) {
-  return t.mock.method(GeoWake, 'searchAddresses', async () => results);
+  return t.mock.method(Arrivo, 'searchAddresses', async () => results);
 }
 test('skip empty searches', async (t) => {
   const call = mock(t, []);
@@ -44,7 +44,7 @@ test('malformed responses suggest manual selection', async (t) => {
   await assert.rejects(searchPlaces('park'), /Tap the map/);
 });
 test('provider errors stay private', async (t) => {
-  t.mock.method(GeoWake, 'searchAddresses', async () => {
+  t.mock.method(Arrivo, 'searchAddresses', async () => {
     throw new Error('private');
   });
   await assert.rejects(

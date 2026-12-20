@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

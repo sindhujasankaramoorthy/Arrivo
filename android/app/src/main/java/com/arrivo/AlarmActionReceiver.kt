@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -25,7 +25,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 context.stopService(Intent(context, RingingService::class.java))
                 val alarmId = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
                     ?: throw IllegalArgumentException("Snooze action has no alarm id.")
-                val alarm = GeoWakeDatabase.get(context).alarms().byId(alarmId)
+                val alarm = ArrivoDatabase.get(context).alarms().byId(alarmId)
                     ?: throw IllegalStateException("The alarm no longer exists.")
                 AlarmScheduler.schedule(context, alarm)
             } catch (error: Exception) {
@@ -42,7 +42,7 @@ class AlarmActionReceiver : BroadcastReceiver() {
             try {
                 val alarmId = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID)
                     ?: throw IllegalArgumentException("Snooze trigger has no alarm id.")
-                val dao = GeoWakeDatabase.get(context).alarms()
+                val dao = ArrivoDatabase.get(context).alarms()
                 val alarm = dao.byId(alarmId) ?: return@launch
                 if (dao.claimDueSnooze(alarmId, System.currentTimeMillis()) != 1) return@launch
                 ContextCompat.startForegroundService(context, Intent(context, RingingService::class.java).apply {
@@ -62,8 +62,8 @@ class AlarmActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_STOP = "com.geowake.STOP"
-        const val ACTION_SNOOZE = "com.geowake.SNOOZE"
-        private const val TAG = "GeoWakeAlarmAction"
+        const val ACTION_STOP = "com.arrivo.STOP"
+        const val ACTION_SNOOZE = "com.arrivo.SNOOZE"
+        private const val TAG = "ArrivoAlarmAction"
     }
 }

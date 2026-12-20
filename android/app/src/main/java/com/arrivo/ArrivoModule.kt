@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.Manifest
 import android.app.Activity
@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
-class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx) {
+class ArrivoModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var permissionPromise: Promise? = null
     private var soundPromise: Promise? = null
@@ -52,7 +52,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
         })
     }
 
-    override fun getName() = "GeoWakeModule"
+    override fun getName() = "ArrivoModule"
 
     @ReactMethod
     @Suppress("DEPRECATION")
@@ -85,7 +85,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
     fun requestPermissions(promise: Promise) {
         val activity = currentActivity as? PermissionAwareActivity
         if (activity == null) {
-            promise.reject("NO_ACTIVITY", "Open GeoWake to grant permissions.")
+            promise.reject("NO_ACTIVITY", "Open Arrivo to grant permissions.")
             return
         }
         if (permissionPromise != null) {
@@ -163,7 +163,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
     fun pickAlarmSound(currentUri: String?, promise: Promise) {
         val activity = currentActivity
         if (activity == null) {
-            promise.reject("NO_ACTIVITY", "Open GeoWake to choose an alarm sound.")
+            promise.reject("NO_ACTIVITY", "Open Arrivo to choose an alarm sound.")
             return
         }
         if (soundPromise != null) {
@@ -214,7 +214,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
                 require(alarm.radius in 100f..1000f && alarm.snoozeMinutes in setOf(5, 10, 15)) {
                     "Alarm radius or snooze duration is invalid."
                 }
-                val dao = GeoWakeDatabase.get(ctx).alarms()
+                val dao = ArrivoDatabase.get(ctx).alarms()
                 if (alarm.enabled) requireLocationPermissions()
                 val enabledCount = dao.enabled().count { it.id != alarm.id } + if (alarm.enabled) 1 else 0
                 require(enabledCount <= 100) { "Android supports at most 100 active destination alarms." }
@@ -232,7 +232,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
     fun getAlarms(promise: Promise) {
         scope.launch {
             try {
-                val alarms = GeoWakeDatabase.get(ctx).alarms().all()
+                val alarms = ArrivoDatabase.get(ctx).alarms().all()
                 val result = Arguments.createArray()
                 alarms.forEach { alarm ->
                     result.pushMap(Arguments.createMap().apply {
@@ -260,7 +260,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
     fun setAlarmEnabled(id: String, enabled: Boolean, promise: Promise) {
         scope.launch {
             try {
-                val dao = GeoWakeDatabase.get(ctx).alarms()
+                val dao = ArrivoDatabase.get(ctx).alarms()
                 if (enabled) requireLocationPermissions()
                 if (enabled && dao.byId(id)?.enabled != true) {
                     require(dao.enabled().size < 100) { "Android supports at most 100 active destination alarms." }
@@ -281,7 +281,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
         scope.launch {
             try {
                 AlarmScheduler.cancel(ctx, id)
-                GeoWakeDatabase.get(ctx).alarms().delete(id)
+                ArrivoDatabase.get(ctx).alarms().delete(id)
                 syncMonitoring()
                 withContext(Dispatchers.Main) { promise.resolve(null) }
             } catch (error: Exception) {
@@ -345,7 +345,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
                     .await()
                     ?: throw IllegalStateException("No current location fix is available.")
                 val distances = Arguments.createMap()
-                GeoWakeDatabase.get(ctx).alarms().enabled().forEach { alarm ->
+                ArrivoDatabase.get(ctx).alarms().enabled().forEach { alarm ->
                     distances.putDouble(
                         alarm.id,
                         DistanceCalculator.meters(location.latitude, location.longitude, alarm.latitude, alarm.longitude)
@@ -377,7 +377,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
     }
 
     private suspend fun syncMonitoring() {
-        val enabled = GeoWakeDatabase.get(ctx).alarms().enabled()
+        val enabled = ArrivoDatabase.get(ctx).alarms().enabled()
         GeofenceManager(ctx).refresh()
         if (enabled.isNotEmpty()) {
             ContextCompat.startForegroundService(ctx, Intent(ctx, LocationMonitorService::class.java))
@@ -398,7 +398,7 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
     private fun openSettings(intent: Intent, promise: Promise) {
         val activity = currentActivity
         if (activity == null) {
-            promise.reject("NO_ACTIVITY", "Open GeoWake to change this setting.")
+            promise.reject("NO_ACTIVITY", "Open Arrivo to change this setting.")
             return
         }
         try {
@@ -417,6 +417,6 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
     companion object {
         private const val PERMISSIONS_REQUEST_CODE = 7210
         private const val SOUND_REQUEST_CODE = 7211
-        private const val TAG = "GeoWakeModule"
+        private const val TAG = "ArrivoModule"
     }
 }

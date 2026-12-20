@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 import android.app.Application
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
@@ -11,7 +11,7 @@ import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.soloader.SoLoader
 class MainApplication : Application(), ReactApplication {
  override val reactNativeHost: ReactNativeHost = object:DefaultReactNativeHost(this) {
-  override fun getPackages():List<ReactPackage> = PackageList(this).packages.apply { add(GeoWakePackage()) }
+  override fun getPackages():List<ReactPackage> = PackageList(this).packages.apply { add(ArrivoPackage()) }
   override fun getJSMainModuleName()="index"
   override fun getUseDeveloperSupport()=BuildConfig.DEBUG
   override val isNewArchEnabled=false

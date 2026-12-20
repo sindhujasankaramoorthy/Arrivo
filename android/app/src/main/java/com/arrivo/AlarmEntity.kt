@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 @Entity(tableName="location_alarms")

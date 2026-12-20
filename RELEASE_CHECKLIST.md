@@ -1,4 +1,4 @@
-# GeoWake release checklist
+# Arrivo release checklist
 
 Use a single release candidate for final device testing. Record the build, phone model, Android version, date and observed results. Recheck affected items after changes.
 
@@ -9,17 +9,21 @@ Use a single release candidate for final device testing. Record the build, phone
 - [x] Generate React Native autolinking data and verify the CLI detects react-native-svg.
 - [x] Run Gradle :app:testDebugUnitTest and :app:assembleDebug. All four native distance tests passed and the debug APK was generated.
 - [x] Build the release APK and unsigned Android App Bundle. Confirm the embedded JavaScript bundle and Hermes library.
-- [x] Sign artifacts/GeoWake-test.apk with the local debug certificate and verify v2 and v3 APK signatures.
+- [x] Sign artifacts/Arrivo-test.apk with the local debug certificate and verify v2 and v3 APK signatures.
 - [x] Run :app:lintRelease. The report has 0 errors and 10 warnings. A scoped ProtectedPermissions exception covers only SCHEDULE_EXACT_ALARM, which requires [user-granted access](https://developer.android.com/develop/background-work/services/alarms).
 - [ ] Review remaining lint warnings and align the Gradle plugin with compile SDK 36.
 - [ ] Test Android address search, numeric coordinates and OpenStreetMap pin selection on a phone.
 - [ ] Sign the distribution bundle with the owner's upload key.
 
-## Phone test for v1.1.1
+## Phone test for v1.2.0
+
+- [ ] Install Arrivo, grant permissions and verify the map, alarm sound and vibration.
+
+## Previous phone test for v1.1.1
 
 Confirmed by the user on a physical phone.
 
-- [x] Install and launch GeoWake.
+- [x] Install and launch the previous build.
 - [x] Load the map and select a destination.
 - [x] Hear the alarm and feel vibration.
 - [ ] Verify an automatic alert on entering the radius with the screen locked.

@@ -1,11 +1,11 @@
-import {GeoWake} from '../native/GeoWake';
+import {Arrivo} from '../native/Arrivo';
 import type {LocationAlarm} from '../types';
 
 export const alarmRepository = {
-  getAll: (): Promise<LocationAlarm[]> => GeoWake.getAlarms(),
-  save: (alarm: LocationAlarm): Promise<void> => GeoWake.saveAlarm(alarm),
+  getAll: (): Promise<LocationAlarm[]> => Arrivo.getAlarms(),
+  save: (alarm: LocationAlarm): Promise<void> => Arrivo.saveAlarm(alarm),
   setEnabled: (id: string, enabled: boolean): Promise<void> =>
-    GeoWake.setAlarmEnabled(id, enabled),
-  delete: (id: string): Promise<void> => GeoWake.deleteAlarm(id),
-  getDistances: (): Promise<Record<string, number>> => GeoWake.getDistances(),
+    Arrivo.setAlarmEnabled(id, enabled),
+  delete: (id: string): Promise<void> => Arrivo.deleteAlarm(id),
+  getDistances: (): Promise<Record<string, number>> => Arrivo.getDistances(),
 };

@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -82,7 +82,7 @@ class RingingService : Service() {
     private fun actionPendingIntent(action: String, alarmId: String): PendingIntent {
         val intent = Intent(this, AlarmActionReceiver::class.java)
             .setAction(action)
-            .setData(Uri.parse("geowake://action/$action/$alarmId"))
+            .setData(Uri.parse("arrivo://action/$action/$alarmId"))
             .putExtra(AlarmScheduler.EXTRA_ALARM_ID, alarmId)
         return PendingIntent.getBroadcast(
             this, alarmId.hashCode() xor action.hashCode(), intent,
@@ -128,6 +128,6 @@ class RingingService : Service() {
     companion object {
         const val CHANNEL_ID = "alarm"
         const val NOTIFICATION_ID = 42
-        private const val TAG = "GeoWakeRinging"
+        private const val TAG = "ArrivoRinging"
     }
 }

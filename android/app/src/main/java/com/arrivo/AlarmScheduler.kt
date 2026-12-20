@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -11,7 +11,7 @@ import android.util.Log
 object AlarmScheduler {
     suspend fun schedule(context: Context, alarm: AlarmEntity) {
         val triggerAt = System.currentTimeMillis() + alarm.snoozeMinutes * 60_000L
-        GeoWakeDatabase.get(context).alarms().setSnoozeAt(alarm.id, triggerAt)
+        ArrivoDatabase.get(context).alarms().setSnoozeAt(alarm.id, triggerAt)
         val manager = context.getSystemService(AlarmManager::class.java)
         val pendingIntent = snoozePendingIntent(context, alarm.id)
         try {
@@ -34,7 +34,7 @@ object AlarmScheduler {
     fun snoozePendingIntent(context: Context, alarmId: String): PendingIntent {
         val intent = Intent(context, AlarmActionReceiver::class.java)
             .setAction(ACTION_SNOOZE_TRIGGER)
-            .setData(Uri.parse("geowake://snooze/$alarmId"))
+            .setData(Uri.parse("arrivo://snooze/$alarmId"))
             .putExtra(EXTRA_ALARM_ID, alarmId)
         return PendingIntent.getBroadcast(
             context,
@@ -65,6 +65,6 @@ object AlarmScheduler {
     }
 
     const val EXTRA_ALARM_ID = "alarmId"
-    const val ACTION_SNOOZE_TRIGGER = "com.geowake.SNOOZE_TRIGGER"
-    private const val TAG = "GeoWakeAlarmScheduler"
+    const val ACTION_SNOOZE_TRIGGER = "com.arrivo.SNOOZE_TRIGGER"
+    private const val TAG = "ArrivoAlarmScheduler"
 }

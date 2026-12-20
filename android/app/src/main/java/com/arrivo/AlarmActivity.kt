@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.app.Activity
 import android.content.Intent

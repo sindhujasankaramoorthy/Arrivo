@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 import androidx.room.*
 @Dao interface AlarmDao {
  @Query("SELECT * FROM location_alarms ORDER BY createdAt DESC") suspend fun all():List<AlarmEntity>

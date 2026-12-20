@@ -3,7 +3,7 @@ import {AppState, StatusBar, Alert, View, StyleSheet} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import HomeScreen from './screens/HomeScreen';
 import CreateAlarmScreen from './screens/CreateAlarmScreen';
-import {GeoWake} from './native/GeoWake';
+import {Arrivo} from './native/Arrivo';
 import type {LocationAlarm, PermissionStatus} from './types';
 function Main() {
   const [editing, setEditing] = useState<LocationAlarm | undefined>(),
@@ -12,13 +12,13 @@ function Main() {
   const [exactAlarmsAllowed, setExactAlarmsAllowed] = useState(true);
   const refreshPermissions = useCallback(async () => {
     const [status, exactAllowed] = await Promise.all([
-      GeoWake.getPermissionStatus(),
-      GeoWake.canScheduleExactAlarms(),
+      Arrivo.getPermissionStatus(),
+      Arrivo.canScheduleExactAlarms(),
     ]);
     setPermissions(status);
     setExactAlarmsAllowed(exactAllowed);
     if (status.fine && status.background) {
-      await GeoWake.startMonitoring();
+      await Arrivo.startMonitoring();
     }
   }, []);
   useEffect(() => {
@@ -36,25 +36,25 @@ function Main() {
   }, [refreshPermissions]);
   const requestPermissions = async () => {
     try {
-      const status = await GeoWake.requestPermissions();
+      const status = await Arrivo.requestPermissions();
       setPermissions(status);
       if (!status.fine) {
         Alert.alert(
           'Precise location required',
-          'Allow precise location while using GeoWake to create and monitor destination alarms.',
+          'Allow precise location while using Arrivo to create and monitor destination alarms.',
         );
         return;
       }
       if (!status.background) {
         Alert.alert(
           'Allow location all the time',
-          'Android needs background location to notify you when you reach a destination, even when GeoWake is closed.',
+          'Android needs background location to notify you when you reach a destination, even when Arrivo is closed.',
           [
             {text: 'Not now', style: 'cancel'},
             {
               text: 'Open settings',
               onPress: () =>
-                GeoWake.openBackgroundLocationSettings().catch((e) =>
+                Arrivo.openBackgroundLocationSettings().catch((e) =>
                   Alert.alert('Settings unavailable', e.message),
                 ),
             },
@@ -62,7 +62,7 @@ function Main() {
         );
         return;
       }
-      await GeoWake.startMonitoring();
+      await Arrivo.startMonitoring();
     } catch (e: any) {
       Alert.alert('Permission setup failed', e.message);
     }
@@ -70,13 +70,13 @@ function Main() {
   const openReliabilitySettings = () => {
     Alert.alert(
       'Improve background reliability',
-      'Android battery management can delay location updates. You can optionally allow GeoWake to run without battery optimization. This is not required for alarms.',
+      'Android battery management can delay location updates. You can optionally allow Arrivo to run without battery optimization. This is not required for alarms.',
       [
         {text: 'Cancel', style: 'cancel'},
         {
           text: 'Battery settings',
           onPress: () =>
-            GeoWake.openBatteryOptimizationSettings().catch((e) =>
+            Arrivo.openBatteryOptimizationSettings().catch((e) =>
               Alert.alert('Settings unavailable', e.message),
             ),
         },
@@ -106,17 +106,17 @@ function Main() {
           exactAlarmsAllowed={exactAlarmsAllowed}
           onRequestPermissions={requestPermissions}
           onOpenAppSettings={() =>
-            GeoWake.openAppSettings().catch((e) =>
+            Arrivo.openAppSettings().catch((e) =>
               Alert.alert('Settings unavailable', e.message),
             )
           }
           onOpenBackgroundSettings={() =>
-            GeoWake.openBackgroundLocationSettings().catch((e) =>
+            Arrivo.openBackgroundLocationSettings().catch((e) =>
               Alert.alert('Settings unavailable', e.message),
             )
           }
           onOpenExactAlarmSettings={() =>
-            GeoWake.openExactAlarmSettings().catch((e) =>
+            Arrivo.openExactAlarmSettings().catch((e) =>
               Alert.alert('Settings unavailable', e.message),
             )
           }

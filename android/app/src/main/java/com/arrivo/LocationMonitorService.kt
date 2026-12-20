@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 import android.app.*
 import android.content.Intent
 import android.os.Build
@@ -13,7 +13,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 class LocationMonitorService:Service(){
  private val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
- override fun onCreate(){super.onCreate();createChannel();startForeground(41,NotificationCompat.Builder(this,"monitor").setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle("GeoWake is monitoring").setContentText("Watching your saved destinations").setOngoing(true).build())}
+ override fun onCreate(){super.onCreate();createChannel();startForeground(41,NotificationCompat.Builder(this,"monitor").setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle("Arrivo is monitoring").setContentText("Watching your saved destinations").setOngoing(true).build())}
  override fun onStartCommand(i:Intent?,flags:Int,startId:Int):Int {
   scope.launch {try{GeofenceManager(this@LocationMonitorService).refresh()}catch(e:Exception){Log.e(TAG,"Could not refresh geofences.",e)}}
   return START_STICKY
@@ -21,5 +21,5 @@ class LocationMonitorService:Service(){
  private fun createChannel(){if(Build.VERSION.SDK_INT>=26)getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("monitor","Location monitoring",NotificationManager.IMPORTANCE_LOW))}
  override fun onDestroy(){scope.cancel();super.onDestroy()}
  override fun onBind(i:Intent?):IBinder?=null
- companion object{private const val TAG="GeoWakeMonitor"}
+ companion object{private const val TAG="ArrivoMonitor"}
 }

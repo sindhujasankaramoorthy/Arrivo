@@ -1,4 +1,4 @@
-import {GeoWake} from '../native/GeoWake';
+import {Arrivo} from '../native/Arrivo';
 import type {Place} from '../types';
 
 function valid(value: unknown): value is Place {
@@ -27,7 +27,7 @@ export async function searchPlaces(text: string): Promise<Place[]> {
       timer = setTimeout(() => reject(new Error()), 12000);
     });
     const results = await Promise.race([
-      GeoWake.searchAddresses(query),
+      Arrivo.searchAddresses(query),
       timeout,
     ]);
     if (!Array.isArray(results)) {

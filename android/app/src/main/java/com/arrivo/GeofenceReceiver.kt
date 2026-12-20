@@ -1,4 +1,4 @@
-package com.geowake
+package com.arrivo
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -29,7 +29,7 @@ class GeofenceReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val dao = GeoWakeDatabase.get(context).alarms()
+                val dao = ArrivoDatabase.get(context).alarms()
                 ids.forEach { id ->
                     val alarm = dao.byId(id)
                     if (alarm != null && alarm.enabled && dao.claimEnabledAlarm(id) == 1) {
@@ -63,6 +63,6 @@ class GeofenceReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        private const val TAG = "GeoWakeGeofence"
+        private const val TAG = "ArrivoGeofence"
     }
 }

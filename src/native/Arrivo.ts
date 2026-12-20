@@ -19,8 +19,8 @@ type Native = {
   getDistances(): Promise<Record<string, number>>;
   startMonitoring(): Promise<void>;
 };
-const api: Native = NativeModules.GeoWakeModule;
+const api: Native = NativeModules.ArrivoModule;
 if (Platform.OS !== 'android' || !api) {
-  console.warn('GeoWake native Android module is unavailable.');
+  console.warn('Arrivo native Android module is unavailable.');
 }
-export const GeoWake = api;
+export const Arrivo = api;

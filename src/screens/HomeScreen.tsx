@@ -76,7 +76,7 @@ export default function HomeScreen({
   const permissionMessage = !permissions?.fine
     ? 'Allow precise location to create and monitor destination alarms.'
     : !permissions.background
-      ? 'Allow location all the time in Android settings so alarms work when GeoWake is closed.'
+      ? 'Allow location all the time in Android settings so alarms work when Arrivo is closed.'
       : !permissions.notifications
         ? 'Enable notifications to see alarm and monitoring status.'
         : '';
@@ -94,7 +94,7 @@ export default function HomeScreen({
     <View style={s.root}>
       <View style={s.header}>
         <View>
-          <Text style={s.kicker}>GEOWAKE</Text>
+          <Text style={s.kicker}>ARRIVO</Text>
           <Text style={s.heading}>Your destinations</Text>
           <Text style={s.sub}>Wake up when you arrive.</Text>
         </View>
@@ -169,7 +169,7 @@ export default function HomeScreen({
             </View>
             <Text style={s.emptyTitle}>No destinations yet</Text>
             <Text style={s.emptyText}>
-              Add a place and GeoWake will alert you when you reach it.
+              Add a place and Arrivo will alert you when you reach it.
             </Text>
             <Pressable style={s.primary} onPress={onAdd}>
               <Plus color="#fff" />
