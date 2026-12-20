@@ -20,6 +20,6 @@ export type PermissionStatus = {
 };
 export type Place = {
   description: string;
-  place_id: string;
-  structured_formatting?: {main_text?: string; secondary_text?: string};
+  latitude: number;
+  longitude: number;
 };

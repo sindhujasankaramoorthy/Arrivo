@@ -4,16 +4,26 @@ Use a single release candidate for final device testing. Record the build, phone
 
 ## Engineering
 
-- [x] Run npm test. All 23 alarm and mocked Places tests passed.
+- [x] Run npm test. All 23 alarm and mocked Android address search tests passed.
 - [x] Run npm run typecheck and npm run lint.
 - [x] Generate React Native autolinking data and verify the CLI detects react-native-svg.
 - [x] Run Gradle :app:testDebugUnitTest and :app:assembleDebug. All four native distance tests passed and the debug APK was generated.
 - [x] Build the release APK and unsigned Android App Bundle. Confirm the embedded JavaScript bundle and Hermes library.
 - [x] Sign artifacts/GeoWake-test.apk with the local debug certificate and verify v2 and v3 APK signatures.
-- [x] Run :app:lintRelease. The report has 0 errors and 9 warnings. A scoped ProtectedPermissions exception covers only SCHEDULE_EXACT_ALARM, which requires [user-granted access](https://developer.android.com/develop/background-work/services/alarms).
+- [x] Run :app:lintRelease. The report has 0 errors and 10 warnings. A scoped ProtectedPermissions exception covers only SCHEDULE_EXACT_ALARM, which requires [user-granted access](https://developer.android.com/develop/background-work/services/alarms).
 - [ ] Review remaining lint warnings and align the Gradle plugin with compile SDK 36.
-- [ ] Configure real Maps and Places access and rebuild. The current test APK supports decimal coordinates without either key.
+- [ ] Test Android address search, numeric coordinates and OpenStreetMap pin selection on a phone.
 - [ ] Sign the distribution bundle with the owner's upload key.
+
+## Phone test for v1.1.1
+
+Confirmed by the user on a physical phone.
+
+- [x] Install and launch GeoWake.
+- [x] Load the map and select a destination.
+- [x] Hear the alarm and feel vibration.
+- [ ] Verify an automatic alert on entering the radius with the screen locked.
+- [ ] Snooze the alert, confirm it rings again, then dismiss it.
 
 ## Functional verification
 
@@ -27,7 +37,7 @@ Use a single release candidate for final device testing. Record the build, phone
 
 ## Distribution
 
-- [ ] Verify Maps key restrictions and remove private Places credentials from distributed builds.
+- [ ] Review tile service capacity and OpenStreetMap attribution before wider distribution.
 - [ ] Review background location disclosure, data handling, permission declarations and privacy policy.
 - [ ] Smoke test the signed release build with Metro disconnected. Record crash and accessibility checks before distribution.
 
@@ -43,3 +53,4 @@ Use one row per run. Leave personal addresses and precise coordinates out of sha
 | | | Paused or deleted | | | | | |
 | | | Snoozed | | | | | |
 | | | Overlapping destinations | | | | | |
+

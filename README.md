@@ -21,24 +21,15 @@ Alarms are one-shot: entering the destination radius disables the active geofenc
 - JDK 17
 - Android Studio and Android SDK Platform 36, Build Tools 35, and platform-tools
 - Android device or emulator with Google Play Services; a physical device is required for release validation
-- Google Cloud project with billing enabled
 
-The Gradle 8.13 wrapper is included. `android/local.properties` and API keys are intentionally not committed.
+## Maps and search
 
-## Google API configuration
+GeoWake requires no API key, Google Cloud account or payment method. Set ANDROID_HOME or sdk.dir in android/local.properties to your local SDK. The Gradle 8.13 wrapper is included.
 
-1. Enable **Maps SDK for Android** and **Places API** in Google Cloud Console.
-2. Create an Android-restricted Maps key for package `com.geowake`, using the SHA-1 fingerprint of the signing key used to build the app.
-3. Configure a separate Places web-service key. The current Places requests are made directly from the app; an API key embedded in an APK can be extracted. For production, put Places Autocomplete and Place Details behind an authenticated backend/proxy with quotas and abuse controls. Do not ship an unrestricted key.
-4. Create `android/local.properties` (do not commit it):
-
-```properties
-sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk
-GOOGLE_MAPS_API_KEY=your_android_maps_key
-GOOGLE_PLACES_API_KEY=your_places_key
-```
-
-The Maps key is inserted in the manifest and the Places key in generated `BuildConfig`. Keep local keys out of source control and rotate keys that have been exposed.
+- Tap a destination on the map or enter a place name and press Search. Include a city to narrow the results. Verify the pin before saving.
+- The same field accepts latitude and longitude, for example 13.0827, 80.2707. Coordinates are parsed locally.
+- Map tiles come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) through osmdroid. The tile server receives requests for viewed areas. The app caches tiles for reuse. New areas need internet access. Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and review capacity before wider distribution.
+- Submitted names go to [Android Geocoder](https://developer.android.com/reference/android/location/Geocoder). Search availability and accuracy depend on the device and its provider. Saved alarms use stored coordinates and Google Play services geofences independently of map and address lookups.
 
 ## Install, check, and run
 
@@ -114,14 +105,6 @@ Record phone model, Android version, battery settings, permissions, test time, e
 3. Repeat with the app swiped away, then after reboot and unlock. Re-enable the alarm outside the radius before each run.
 4. Snooze an alert and record the actual delay with exact alarms allowed and denied.
 5. Pause or delete an alarm outside the radius and confirm that entering does not ring. Repeat with battery saver enabled and an active alarm to measure delays.
-
-## Key configuration
-
-GOOGLE_MAPS_API_KEY and GOOGLE_PLACES_API_KEY environment variables take precedence over android/local.properties. Keep credentials out of source control. Both keys are packaged in the Android application. For a private Places credential, move the web service requests to an authenticated backend before distribution.
-
-## Testing without Google keys
-
-When the Maps key is absent, the alarm editor accepts decimal latitude and longitude. Enter a pair such as `13.0827, 80.2707`, tap **Use coordinates**, choose a radius and save. Place search appears only when a Places key is configured. Background detection still requires Google Play services and location permissions. Rebuild after configuring the keys.
 
 ## Release verification
 

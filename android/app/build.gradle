@@ -6,11 +6,6 @@ react {
  autolinkLibrariesWithApp()
  extraPackagerArgs = ["--max-workers", "2"]
 }
-def props = new Properties()
-def lp = rootProject.file("local.properties")
-if (lp.exists()) { lp.withInputStream { props.load(it) } }
-def mapsKey = System.getenv("GOOGLE_MAPS_API_KEY") ?: props.getProperty("GOOGLE_MAPS_API_KEY", "")
-def placesKey = System.getenv("GOOGLE_PLACES_API_KEY") ?: props.getProperty("GOOGLE_PLACES_API_KEY", "")
 android {
  namespace "com.geowake"
  compileOptions {
@@ -21,16 +16,15 @@ android {
  compileSdk rootProject.ext.compileSdkVersion
  defaultConfig {
   applicationId "com.geowake"
-  manifestPlaceholders = [GOOGLE_MAPS_API_KEY: mapsKey]
   minSdkVersion rootProject.ext.minSdkVersion
   targetSdkVersion rootProject.ext.targetSdkVersion
-  versionCode 1
-  versionName "1.0.0"
-  buildConfigField "String", "GOOGLE_PLACES_API_KEY", "\"${placesKey}\""
+  versionCode 3
+  versionName "1.1.1"
  }
  buildFeatures { buildConfig true }
 }
 dependencies {
+ implementation("org.osmdroid:osmdroid-android:6.1.20")
  implementation("com.facebook.react:hermes-android")
  implementation("com.facebook.react:react-android")
  implementation("com.google.android.gms:play-services-location:21.3.0")

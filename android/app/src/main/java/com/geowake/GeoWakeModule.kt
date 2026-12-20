@@ -52,19 +52,33 @@ class GeoWakeModule(private val ctx: ReactApplicationContext) : ReactContextBase
         })
     }
 
-    override fun getConstants(): MutableMap<String, Any> {
-        val info = ctx.packageManager.getApplicationInfo(ctx.packageName, PackageManager.GET_META_DATA)
-        return mutableMapOf(
-            "mapsConfigured" to !info.metaData?.getString("com.google.android.geo.API_KEY").isNullOrBlank(),
-            "placesConfigured" to BuildConfig.GOOGLE_PLACES_API_KEY.isNotBlank()
-        )
-    }
-
     override fun getName() = "GeoWakeModule"
 
     @ReactMethod
-    fun getPlacesApiKey(promise: Promise) {
-        promise.resolve(BuildConfig.GOOGLE_PLACES_API_KEY)
+    @Suppress("DEPRECATION")
+    fun searchAddresses(query: String, promise: Promise) {
+        scope.launch {
+            try {
+                if (!android.location.Geocoder.isPresent()) {
+                    promise.reject("UNAVAILABLE", "Address search unavailable on this phone.")
+                    return@launch
+                }
+                val matches = android.location.Geocoder(ctx).getFromLocationName(query, 5).orEmpty()
+                val results = Arguments.createArray()
+                for (address in matches) {
+                    if (!address.hasLatitude() || !address.hasLongitude()) continue
+                    val label = address.getAddressLine(0) ?: address.featureName ?: continue
+                    results.pushMap(Arguments.createMap().apply {
+                        putString("description", label)
+                        putDouble("latitude", address.latitude)
+                        putDouble("longitude", address.longitude)
+                    })
+                }
+                promise.resolve(results)
+            } catch (error: Exception) {
+                promise.reject("SEARCH_FAILED", "Address search unavailable.")
+            }
+        }
     }
 
     @ReactMethod

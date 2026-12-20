@@ -1,8 +1,6 @@
 import {NativeModules, Platform} from 'react-native';
 import type {LocationAlarm, PermissionStatus} from '../types';
 type Native = {
-  readonly mapsConfigured: boolean;
-  readonly placesConfigured: boolean;
   requestPermissions(): Promise<PermissionStatus>;
   getPermissionStatus(): Promise<PermissionStatus>;
   openAppSettings(): Promise<void>;
@@ -11,7 +9,7 @@ type Native = {
   openExactAlarmSettings(): Promise<void>;
   canScheduleExactAlarms(): Promise<boolean>;
   pickAlarmSound(currentUri: string | null): Promise<string | null>;
-  getPlacesApiKey(): Promise<string>;
+  searchAddresses(query: string): Promise<unknown>;
   saveAlarm(alarm: LocationAlarm): Promise<void>;
   getAlarms(): Promise<LocationAlarm[]>;
   setAlarmEnabled(id: string, enabled: boolean): Promise<void>;

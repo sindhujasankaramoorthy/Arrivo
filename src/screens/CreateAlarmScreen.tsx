@@ -10,23 +10,24 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
-import MapView, {
-  Circle,
-  Marker,
-  MapPressEvent,
-  Region,
-} from 'react-native-maps';
+import {Keyboard, Linking, requireNativeComponent} from 'react-native';
+import type {NativeSyntheticEvent, ViewProps} from 'react-native';
 import {ArrowLeft, Search, MapPin, Check, Volume2} from 'lucide-react-native';
 import {GeoWake} from '../native/GeoWake';
 import {alarmRepository} from '../repositories/AlarmRepository';
-import {searchPlaces, placeDetails} from '../services/places';
+import {searchPlaces} from '../services/places';
 import type {LocationAlarm, Place} from '../types';
-const initial: Region = {
-  latitude: 20,
-  longitude: 0,
-  latitudeDelta: 80,
-  longitudeDelta: 80,
-};
+
+type Point = {latitude: number; longitude: number};
+const initial = {latitude: 20, longitude: 0, zoom: 2};
+const MapView = requireNativeComponent<
+  ViewProps & {
+    centerPoint: Point & {zoom: number};
+    destination: (Point & {radius: number}) | null;
+    userPoint: Point | null;
+    onDestination: (event: NativeSyntheticEvent<Point>) => void;
+  }
+>('GeoWakeMap');
 export default function CreateAlarmScreen({
   onBack,
   onSaved,
@@ -38,7 +39,7 @@ export default function CreateAlarmScreen({
   editing?: LocationAlarm;
   showUserLocation: boolean;
 }) {
-  const [region, setRegion] = useState<Region>(initial),
+  const [region, setRegion] = useState(initial),
     [point, setPoint] = useState({
       latitude: initial.latitude,
       longitude: initial.longitude,
@@ -54,96 +55,110 @@ export default function CreateAlarmScreen({
     [snooze, setSnooze] = useState(editing?.snoozeMinutes || 5),
     [sound, setSound] = useState(editing?.sound || 'default'),
     [locationError, setLocationError] = useState('');
+
+  const [userPoint, setUserPoint] = useState<Point | null>(null);
+  const [searching, setSearching] = useState(false);
+  const revision = useRef(0);
+  const cancelSearch = React.useCallback(() => {
+    revision.current++;
+  }, []);
   useEffect(() => {
+    let mounted = true;
     if (editing) {
-      setPoint({latitude: editing.latitude, longitude: editing.longitude});
-      setSelected(true);
       setRegion({
-        ...initial,
         latitude: editing.latitude,
         longitude: editing.longitude,
-        latitudeDelta: 0.025,
-        longitudeDelta: 0.025,
+        zoom: 14,
       });
-      return;
+      setPoint({latitude: editing.latitude, longitude: editing.longitude});
     }
-    GeoWake.getCurrentLocation()
-      .then((location) => {
-        if (location) {
-          setRegion({
-            ...initial,
-            ...location,
-            latitudeDelta: 0.025,
-            longitudeDelta: 0.025,
-          });
-        } else {
-          setLocationError('No current location fix is available.');
-        }
-      })
-      .catch((e: any) =>
-        setLocationError(e.message || 'Current location is unavailable.'),
-      );
-  }, [editing]);
-  const [coordinates, setCoordinates] = useState('');
-  const revision = useRef(0);
+    if (showUserLocation) {
+      GeoWake.getCurrentLocation()
+        .then((location) => {
+          if (!mounted) {
+            return;
+          }
+          if (!location) {
+            setLocationError('No current location fix.');
+            return;
+          }
+          setUserPoint(location);
+          if (!editing && !revision.current) {
+            setRegion({...location, zoom: 14});
+          }
+        })
+        .catch(() => {
+          if (mounted) {
+            setLocationError('Location unavailable.');
+          }
+        });
+    }
+    return () => {
+      mounted = false;
+      cancelSearch();
+    };
+  }, [editing, showUserLocation, cancelSearch]);
+
   const search = (q: string) => {
     revision.current++;
     setQuery(q);
     setPlaces([]);
+    setSearching(false);
   };
-  useEffect(() => {
-    if (!GeoWake.placesConfigured || query.trim().length < 3) {
-      return;
-    }
-    const current = revision.current;
-    const timer = setTimeout(async () => {
-      try {
-        const results = await searchPlaces(query);
-        if (revision.current === current) {
-          setPlaces(results);
-        }
-      } catch (e: any) {
-        if (revision.current === current) {
-          Alert.alert('Place search unavailable', e.message);
-        }
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query]);
-  useEffect(
-    () => () => {
-      revision.current++;
-    },
-    [],
-  );
-  const select = async (p: Place) => {
-    const current = ++revision.current;
-    try {
-      const d = await placeDetails(p.place_id);
-      if (revision.current !== current) {
-        return;
-      }
-      setPoint({latitude: d.latitude, longitude: d.longitude});
-      setSelected(true);
-      setRegion({...region, latitude: d.latitude, longitude: d.longitude});
-      setAddress(d.address);
-      setTitle(p.structured_formatting?.main_text || d.address);
-      setPlaces([]);
-      setQuery('');
-    } catch (e: any) {
-      if (revision.current === current) {
-        Alert.alert('Could not load place', e.message);
-      }
-    }
-  };
-  const pin = (c: {latitude: number; longitude: number}) => {
+  const pin = (c: Point, label?: string, center = false) => {
+    Keyboard.dismiss();
     search('');
-    setCoordinates('');
     setPoint(c);
     setSelected(true);
-    setAddress(`${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)}`);
-    if (!title) {
+    if (center) {
+      setRegion({...c, zoom: 14});
+    }
+    setAddress(label || c.latitude.toFixed(5) + ', ' + c.longitude.toFixed(5));
+    if (label) {
+      setTitle(label.split(',')[0].trim() || label);
+    } else if (!title) {
       setTitle('Pinned destination');
+    }
+  };
+  const submit = async () => {
+    Keyboard.dismiss();
+    if (searching || !query.trim()) {
+      return;
+    }
+    const coordinates = parseCoordinates(query);
+    if (coordinates) {
+      pin(coordinates, undefined, true);
+      return;
+    }
+    if (/^[\d+.,\s-]+$/.test(query) && query.includes(',')) {
+      Alert.alert(
+        'Check coordinates',
+        'Use latitude from -90 to 90 and longitude from -180 to 180.',
+      );
+      return;
+    }
+    const current = ++revision.current;
+    setSearching(true);
+    try {
+      const results = await searchPlaces(query);
+      if (current !== revision.current) {
+        return;
+      }
+      setPlaces(results);
+      if (!results.length) {
+        Alert.alert(
+          'No matches',
+          'Include the city, tap the map or enter coordinates.',
+        );
+      }
+    } catch (e: any) {
+      if (current === revision.current) {
+        Alert.alert('Search unavailable', e.message);
+      }
+    } finally {
+      if (current === revision.current) {
+        setSearching(false);
+      }
     }
   };
   const chooseSound = async () => {
@@ -192,92 +207,92 @@ export default function CreateAlarmScreen({
         </Text>
         <View style={s.navSpacer} />
       </View>
-      {GeoWake.placesConfigured && (
-        <View style={s.searchWrap}>
-          <Search color="#8A8998" size={19} />
-          <TextInput
-            value={query}
-            onChangeText={search}
-            placeholder="Search a destination"
-            placeholderTextColor="#A5A4B1"
-            style={s.search}
-          />
-        </View>
-      )}
+
+      <View style={s.searchWrap}>
+        <TextInput
+          value={query}
+          onChangeText={search}
+          placeholder="Place or latitude, longitude"
+          placeholderTextColor="#767687"
+          style={s.search}
+          onSubmitEditing={submit}
+          returnKeyType="search"
+          maxLength={200}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Search destination"
+          hitSlop={10}
+          onPress={submit}
+          disabled={searching}
+        >
+          {searching ? (
+            <ActivityIndicator />
+          ) : (
+            <Search color="#6D5DFB" size={22} />
+          )}
+        </Pressable>
+      </View>
       {places.length > 0 && (
-        <View style={s.results}>
-          {places.slice(0, 5).map((p) => (
+        <ScrollView style={s.results} keyboardShouldPersistTaps="handled">
+          {places.map((p, i) => (
             <Pressable
-              key={p.place_id}
+              key={String(i)}
               style={s.result}
-              onPress={() => select(p)}
+              onPress={() =>
+                pin(
+                  {latitude: p.latitude, longitude: p.longitude},
+                  p.description,
+                  true,
+                )
+              }
             >
               <MapPin color="#6D5DFB" size={17} />
-              <View style={s.resultContent}>
-                <Text style={s.resultTitle}>
-                  {p.structured_formatting?.main_text || p.description}
-                </Text>
-                <Text style={s.resultSub}>
-                  {p.structured_formatting?.secondary_text}
-                </Text>
-              </View>
+              <Text numberOfLines={2} style={[s.resultContent, s.resultTitle]}>
+                {p.description}
+              </Text>
             </Pressable>
           ))}
-        </View>
-      )}
-      {GeoWake.mapsConfigured ? (
-        <MapView
-          style={s.map}
-          region={region}
-          onRegionChangeComplete={setRegion}
-          onPress={(e: MapPressEvent) => pin(e.nativeEvent.coordinate)}
-          showsUserLocation={showUserLocation}
-          showsMyLocationButton={showUserLocation}
-        >
-          {selected && (
-            <Marker coordinate={point} title={title || 'Destination'} />
-          )}
-          {selected && (
-            <Circle
-              center={point}
-              radius={radius}
-              strokeColor="#6D5DFB"
-              fillColor="rgba(109,93,251,0.14)"
-            />
-          )}
-        </MapView>
-      ) : (
-        <View style={s.result}>
-          <TextInput
-            style={s.search}
-            accessibilityLabel="Latitude and longitude"
-            value={coordinates}
-            onChangeText={setCoordinates}
-            placeholder="Latitude, longitude"
-          />
-          <Pressable
-            style={s.chip}
-            onPress={() => {
-              const c = parseCoordinates(coordinates);
-              if (!c) {
-                Alert.alert(
-                  'Enter latitude and longitude',
-                  'Use decimal degrees, for example 13.0827, 80.2707.',
-                );
-                return;
-              }
-              pin(c);
-            }}
-          >
-            <Text style={s.chipText}>Use coordinates</Text>
+          <Pressable style={s.result} onPress={() => setPlaces([])}>
+            <Text style={s.resultTitle}>Close results</Text>
           </Pressable>
-        </View>
+        </ScrollView>
       )}
-      {GeoWake.mapsConfigured && locationError !== '' && (
-        <Text style={s.locationError}>
-          Current location unavailable. Search for a place or select a point on
-          the map. ({locationError})
-        </Text>
+      <MapView
+        style={s.map}
+        centerPoint={region}
+        userPoint={userPoint}
+        destination={selected ? {...point, radius} : null}
+        onDestination={(e) =>
+          pin({
+            latitude: e.nativeEvent.latitude,
+            longitude: e.nativeEvent.longitude,
+          })
+        }
+      />
+      <View style={s.mapBar}>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() =>
+            Linking.openURL('https://www.openstreetmap.org/copyright').catch(
+              () =>
+                Alert.alert('OpenStreetMap', 'www.openstreetmap.org/copyright'),
+            )
+          }
+        >
+          <Text style={s.credit}>{'\u00A9 OpenStreetMap contributors'}</Text>
+        </Pressable>
+        {userPoint && (
+          <Pressable
+            hitSlop={6}
+            onPress={() => setRegion({...userPoint, zoom: 15})}
+          >
+            <Text style={s.credit}>My location</Text>
+          </Pressable>
+        )}
+      </View>
+      {locationError !== '' && (
+        <Text style={s.locationError}>{locationError}</Text>
       )}
       <ScrollView style={s.panel} contentContainerStyle={s.panelContent}>
         <Text style={s.label}>DESTINATION NAME</Text>
@@ -289,10 +304,7 @@ export default function CreateAlarmScreen({
         />
         <Text style={s.label}>SELECTED LOCATION</Text>
         <Text style={s.address}>
-          {address ||
-            (GeoWake.mapsConfigured
-              ? 'Tap anywhere on the map'
-              : 'Map unavailable. Enter coordinates above.')}
+          {address || 'Tap the map or search for a destination'}
         </Text>
         <Text style={s.label}>ARRIVAL RADIUS · {radius} METRES</Text>
         <View style={s.row}>
@@ -385,6 +397,7 @@ const s = StyleSheet.create({
   results: {
     position: 'absolute',
     top: 105,
+    maxHeight: '36%',
     left: 16,
     right: 16,
     zIndex: 9,
@@ -404,7 +417,16 @@ const s = StyleSheet.create({
   resultContent: {flex: 1},
   resultTitle: {fontWeight: '700', color: '#222'},
   resultSub: {fontSize: 11, color: '#888', marginTop: 3},
-  map: {height: '40%'},
+  map: {height: '35%'},
+  mapBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: '#fff',
+  },
+  credit: {fontSize: 12, color: '#4336A6', textDecorationLine: 'underline'},
   locationError: {
     fontSize: 11,
     color: '#9A5522',

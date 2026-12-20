@@ -5,5 +5,5 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
 class GeoWakePackage:ReactPackage {
  override fun createNativeModules(c:ReactApplicationContext):List<NativeModule> = listOf(GeoWakeModule(c))
- override fun createViewManagers(c:ReactApplicationContext):List<ViewManager<*,*>> = emptyList()
+ override fun createViewManagers(c:ReactApplicationContext):List<ViewManager<*,*>> = listOf(DestinationMapManager())
 }
