@@ -8,6 +8,13 @@
   A location-based alarm for Android that wakes you up as you approach your destination.
 </p>
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.jpeg" alt="Arrivo home screen showing saved location alarms and the New alarm button" width="320" />
+  <img src="docs/screenshots/new-location-alarm.jpeg" alt="New location alarm screen showing the destination map, arrival radius and snooze settings" width="320" />
+</p>
+
 ---
 
 ## 💡 The Story Behind Arrivo
@@ -32,7 +39,7 @@ That’s how **Arrivo** started. I wanted to pick my station on a map, choose ho
 - 😴 **Snooze and dismiss** — Snooze for 5, 10 or 15 minutes, or dismiss the alert.
 - 🔄 **Saved alarms** — Create, edit, pause, resume and delete alarms.
 - 📱 **Background monitoring** — Android geofencing watches for entry into the selected area.
-- 🗺️ **Maps without billing** — Use OpenStreetMap and Android address search without API keys, a payment method or a subscription.
+- 🗺️ **Maps without billing** — Use OpenStreetMap and Nominatim without API keys, a payment method or a subscription.
 
 ## 📱 How It Works
 
@@ -47,8 +54,10 @@ When Android detects that your phone has entered the circle, it tells Arrivo to 
 1. Open Arrivo on a phone running Android 7.0 or newer with Google Play services. Turn on device location.
 2. Grant precise location and notification permissions when prompted. In Android’s location settings for Arrivo, select **Allow all the time** if available so monitoring can continue in the background.
 3. Tap **+**. Tap the map, search for a place by name, or enter coordinates such as `13.0827, 80.2707` and press **Search**.
-4. Check the pin, name the alarm and choose your arrival radius.
+4. Choose the matching result by name, category and address. Drag or pinch the map under the fixed pin to refine the spot. Name the alarm and choose your arrival radius.
 5. Select a sound, vibration preference and snooze duration. Save the alarm.
+
+For nearby shops, restaurants and transit stops, centre the map on the area, enable **Nearby** and submit a name or category. Turn off Nearby to search farther away. An exact query may yield only one result.
 
 **Already inside the circle?** Your alarm may ring immediately after saving. For a regular trip, enable it while you’re still outside the radius.
 
@@ -83,8 +92,19 @@ Use the [release checklist](RELEASE_CHECKLIST.md) to record results before relyi
 
 ## 🗺️ Maps & Privacy
 
-- **Map tiles** — Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Arrivo uses osmdroid to display and cache tiles. Viewing new areas requires internet access and sends requests for those areas to the tile server. See the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
-- **Address search** — Submitted place names go to [Android Geocoder](https://developer.android.com/reference/android/location/Geocoder). Availability and results vary by device and provider. If search fails, tap the map or enter coordinates.
+**[Public Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/)** — This configuration is for personal, low-volume use. Nominatim permits at most one request per second across the entire application. Arrivo queues submitted searches and reverse lookups together, spaces requests by at least 1.1 seconds, caches recent answers in memory and does no autocomplete or periodic polling. Before multi-user distribution, configure a shared rate-limited proxy or your own compatible service. The settings icon in the editor changes the HTTPS base URL without an app update.
+
+- **Search privacy** — Search sends the submitted text to Nominatim. Nearby includes a coarse box around the map centre. Moving the pin sends its coordinates after the map settles so the nearest mapped address can be shown. Avoid submitting private or confidential locations to a public service. Direct coordinate input is parsed locally. Map tiles still disclose the viewed area to the tile provider.
+- **Result accuracy** — Each result uses its own OSM feature and coordinates, which can represent the centre of a building rather than its entrance. Category and address detail depend on local mapping. A reverse lookup labels the pin without changing the coordinates. If the lookup fails, you can still save the coordinates.
+- **Map layers** — Arrivo uses osmdroid and caches tiles for reuse. Uncached areas require internet access. Switch layers using the control above the map. The zoom can be limited by the provider. The destination and radius stay selected.
+
+| Layer | Source and conditions |
+| --- | --- |
+| Standard | Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). |
+| Terrain | © OpenStreetMap contributors and SRTM. Map © [OpenTopoMap](https://opentopomap.org/about), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). |
+| Satellite | [EOxCloudless](https://cloudless.eox.at) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2024). [CC BY-NC-SA 4.0](https://cloudless.eox.at/license-non-commercial), **noncommercial use only**. This is a mosaic, not live imagery. |
+| Hybrid | Same imagery and license, plus [transparent labels](https://maps.eox.at/) from OpenStreetMap contributors and Natural Earth, rendered by [EOX](https://eox.at) and [MapServer](https://github.com/mapserver/basemaps). Labels are enlarged above zoom 14 and may lack street-level detail. |
+
 - **Local storage** — Arrivo parses coordinates locally and saves alarms in a Room database on your phone. Google Play services handles background geofencing independently of address search.
 
 ## 🛠️ Tech Stack
@@ -94,7 +114,7 @@ Use the [release checklist](RELEASE_CHECKLIST.md) to record results before relyi
 | Mobile interface | React Native and TypeScript |
 | Native Android integration | Kotlin |
 | Maps | OpenStreetMap and osmdroid |
-| Address search | Android Geocoder |
+| Address search | Nominatim search and reverse geocoding |
 | Location and arrival detection | Fused Location Provider and Geofencing API |
 | Local storage | Room |
 | Alerts and snooze | Android foreground service, ringtone, vibration and AlarmManager |
@@ -214,7 +234,9 @@ Sign the release APK before installation. An in-place update requires the same a
 
 ## 📦 Version Information
 
-**Arrivo v1.2.0** introduces the Arrivo name and Android application ID `com.arrivo`. It retains the OpenStreetMap integration, Android address search and manual coordinate entry available in v1.1.1.
+**Arrivo v1.3.0** adds Nominatim, centre-pin selection and four map layers. It keeps the v1.2.x Android package and Room schema. Install over your existing Arrivo build with the same signing certificate to keep saved alarms.
+
+**Arrivo v1.2.0** introduced the Arrivo name and Android application ID `com.arrivo`. It retains the OpenStreetMap integration, Android address search and manual coordinate entry available in v1.1.1.
 
 ### Upgrading from v1.1.1
 
